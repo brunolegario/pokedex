@@ -19,6 +19,7 @@ export async function startREPL(state: State) {
     }
 
     const commandName = words[0];
+    const area = words[1];
     const cmd = state.commands[commandName];
 
     if (!cmd) {
@@ -30,7 +31,7 @@ export async function startREPL(state: State) {
     }
 
     try {
-      await cmd.callback(state);
+      await cmd.callback(state, area);
     } catch (err) {
       console.log((err as Error).message);
     }
