@@ -63,6 +63,33 @@ export class PokeAPI {
       );
     }
   }
+
+  async fetchPokemon(pokemon: string): Promise<Pokemon> {
+    const uri = `${PokeAPI.baseURL}/pokemon/${pokemon}`;
+
+    const cached = this.cache.get<Pokemon>(uri);
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(uri, {
+        method: "GET",
+        mode: "cors",
+      });
+
+      if (!response.ok) {
+        throw new Error(`${response.status} ${response.statusText}`);
+      }
+
+      const pokeData: Pokemon = await response.json();
+      this.cache.add(uri, pokeData);
+
+      return pokeData;
+    } catch (err) {
+      throw new Error(
+        `Error fetching pokemon '${pokemon}': ${(err as Error).message}`
+      );
+    }
+  }
 }
 
 export type ShallowLocation = {
@@ -119,4 +146,86 @@ type Encounter = {
   condition_values: Resource[];
   chance: number;
   method: Resource;
+};
+
+export type Pokemon = {
+  abilities: PokemonAbility[];
+  base_experience: number;
+  cries: PokemonCries;
+  forms: Resource[];
+  game_indices: GameIndex[];
+  height: number;
+  held_items: PokemonHeldItem[];
+  id: number;
+  is_default: boolean;
+  location_area_encounters: string;
+  moves: PokemonMove[];
+  name: string;
+  order: number;
+  past_abilities: PokemonPastAbility[];
+  past_types: PokemonPastType[];
+  species: Resource;
+  sprites: Record<string, any>;
+  stats: PokemonStat[];
+  types: PokemonType[];
+  weight: number;
+};
+
+type PokemonAbility = {
+  ability: Resource;
+  is_hidden: boolean;
+  slot: number;
+};
+
+type PokemonCries = {
+  latest: string;
+  legacy: string;
+};
+
+type GameIndex = {
+  game_index: number;
+  version: Resource;
+};
+
+type PokemonHeldItem = {
+  item: Resource;
+  version_details: PokemonHeldItemVersion[];
+};
+
+type PokemonHeldItemVersion = {
+  rarity: number;
+  version: Resource;
+};
+
+type PokemonMove = {
+  move: Resource;
+  version_group_details: PokemonMoveVersion[];
+};
+
+type PokemonMoveVersion = {
+  move_learn_method: Resource;
+  version_group: Resource;
+  level_learned_at: number;
+  order: number;
+};
+
+type PokemonPastAbility = {
+  abilities: PokemonAbility[];
+  generation: Resource;
+};
+
+type PokemonPastType = {
+  generation: Resource;
+  types: PokemonType[];
+};
+
+type PokemonType = {
+  slot: number;
+  type: Resource;
+};
+
+type PokemonStat = {
+  base_stat: number;
+  effort: number;
+  stat: Resource;
 };
